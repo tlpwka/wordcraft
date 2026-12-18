@@ -1,0 +1,31 @@
+
+name: Sync master from upstream
+
+on:
+  schedule:
+    - cron: "23 */6 * * *" # Every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fetch upstream master
+        run: |
+          git remote add upstream https://github.com/storytold/wordcraft.git
+          git fetch upstream master
+
+      - name: Merge upstream into fork
+        run: |
+          git merge --ff-only FETCH_HEAD
+          git push origin master
